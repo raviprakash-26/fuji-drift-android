@@ -26,11 +26,16 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
       - name: Install Android SDK 35
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null
-          sdkmanager --sdk_root="$ANDROID_HOME" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          sdkmanager --sdk_root="$ANDROID_HOME" --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build installable debug APK
         run: gradle :app:assembleDebug
