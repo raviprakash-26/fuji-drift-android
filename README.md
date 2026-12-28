@@ -12,35 +12,36 @@ Android WebView wrapper for the Fuji Drift browser game.
 
 1. Install Android Studio or the Android SDK command-line tools.
 2. Install JDK 21 and Android SDK Platform 35.
-3. Open this project folder in Android Studio, or run from the project root:
+3. Run from the project root:
 
    ```powershell
    .\gradlew.bat :app:clean :app:assembleDebug
    ```
 
-4. The debug APK is created at:
+4. The debug APK is created at `app/build/outputs/apk/debug/app-debug.apk`.
 
-   ```text
-   app/build/outputs/apk/debug/app-debug.apk
-   ```
+## Publish an APK release
 
-5. Install to a connected Android device:
+The workflow in `.github/workflows/android-release.yml` builds an installable **debug-signed APK** and attaches it to a GitHub Release whenever a version tag matching `v*` is pushed.
 
-   ```powershell
-   $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-   & $adb install -r ".\app\build\outputs\apk\debug\app-debug.apk"
-   ```
+After the Android project source has been uploaded to this repository:
 
-## Release APK
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
 
-Release APKs should be published under **GitHub Releases**, not committed to the source tree. A signed release build requires a private signing keystore and passwords. Keep those credentials outside Git and never commit them.
+The workflow then builds and publishes the APK under the repository's Releases page. This first workflow produces a debug-signed build for testing. For production distribution and reliable in-place upgrades, configure a private release keystore through GitHub Actions secrets and a release signing configuration. Never commit the keystore or passwords.
 
-The Android wrapper requires an internet connection to load the hosted game.
+## Install a locally built debug APK
 
-## Repository contents
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb install -r ".\app\build\outputs\apk\debug\app-debug.apk"
+```
 
-The Android Studio project source and release APK still need to be uploaded from the Windows build machine. Build outputs, local SDK settings, signing credentials, and caches should not be committed.
+## Important
 
-## Notes
+The Android wrapper needs an internet connection to load the hosted game at https://fuji-drift.vercel.app. The hosted game frontend is deployed separately.
 
-This repository contains the Android wrapper project. The hosted game frontend is deployed separately at https://fuji-drift.vercel.app.
+Build outputs, local SDK settings, signing credentials, and caches should not be committed to the source tree.
